@@ -1,0 +1,33 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: DynamicIsland
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK debug
+        run: gradle assembleDebug --stacktrace
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: DynamicIsland-debug
+          path: DynamicIsland/app/build/outputs/apk/debug/*.apk
